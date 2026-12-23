@@ -43,3 +43,35 @@ jobs:
       - name: Run tests
         run: |
           tox
+
+  integration:
+    name: Test - PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        postgres: [15, 16, 17, 18, 19]
+    # Use the same image for pg_dump and pg_restore as for the server.
+    container: postgres:${{ matrix.postgres }}
+    services:
+      db:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: testing
+          POSTGRES_DB: camera
+        options: >-
+          --health-cmd "pg_isready -U postgres -d camera"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install DSLR
+        run: |
+          apt-get update
+          apt-get install -y python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install '.[psycopg]'
+      - name: Run CLI integration tests
+        env:
+          DSLR_TEST_HOST: db
+        run: |
+          . .venv/bin/activate
+          python -m unittest tests.integration
