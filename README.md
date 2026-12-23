@@ -94,6 +94,8 @@ Here's the raw data:
 
 ## Install
 
+DSLR supports Python 3.11–3.15 and PostgreSQL 15–19.
+
 ```
 
 pip install DSLR psycopg2 # or psycopg2-binary, or psycopg
