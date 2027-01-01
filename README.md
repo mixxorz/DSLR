@@ -94,6 +94,8 @@ Here's the raw data:
 
 ## Install
 
+DSLR supports Python 3.11–3.15 and PostgreSQL 15–19.
+
 ```
 
 pip install DSLR psycopg2 # or psycopg2-binary, or psycopg
@@ -263,6 +265,24 @@ This means that taking a snapshot is just creating a new database using the main
 database as the template. Restoring a snapshot is just deleting the main
 database and creating a new database using the snapshot database as the
 template. So on and so forth.
+
+## Running tests
+
+Run `uv run --group dev tox` for the unit tests with both drivers.
+
+The CLI integration tests drop and recreate the `camera` database. Use only a
+disposable server. With Docker and matching `psql`, `pg_dump`, and `pg_restore`
+on your PATH, run the following from the repository root.
+
+```sh
+docker run --rm -d --name camera-test -p 127.0.0.1::5432 \
+  -e POSTGRES_PASSWORD=testing -e POSTGRES_DB=camera postgres:19
+# Wait for PostgreSQL to accept connections.
+until docker exec camera-test pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+DSLR_TEST_HOST=$(docker port camera-test 5432/tcp) \
+  uv run --extra psycopg python -m unittest tests.integration
+docker stop camera-test
+```
 
 ## Contributors
 

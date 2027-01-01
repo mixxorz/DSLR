@@ -1,13 +1,9 @@
 import os
 import sys
+import tomllib
 
 import click
 import timeago
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    import tomli as tomllib
 from rich import box
 from rich.table import Table
 
